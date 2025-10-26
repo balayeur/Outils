@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор смешивания материалов</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+      padding: 20px;
+    }
+    .card {
+      margin-bottom: 15px;
+      border-radius: 15px;
+    }
+    .toggle-btn {
+      font-size: 0.9em;
+      text-decoration: underline;
+      cursor: pointer;
+      color: #0d6efd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h3 class="mb-3 text-center">Калькулятор смешивания материалов</h3>
+
+    <!-- Выбор материала -->
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <label for="material" class="form-label">Материал</label>
+        <select id="material" class="form-select">
+          <option value="paint">Краска</option>
+          <option value="varnish">Лак</option>
+          <option value="wheelvarnish">Лак для колёс</option>
+          <option value="primer">Грунт</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Редактируемые пропорции -->
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6>Пропорции и растворитель</h6>
+        <div class="row gy-2">
+          <div class="col-6">
+            <label class="form-label">Материал</label>
+            <input type="number" step="1" id="basePart" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Отвердитель</label>
+            <input type="number" step="1" id="hardenerPart" class="form-control">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Растворитель (%)</label>
+            <input type="number" step="1" id="solventPercent" class="form-control">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Масса базы -->
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <label for="baseQty" class="form-label">Масса базы (г)</label>
+        <input type="number" id="baseQty" class="form-control" placeholder="Введите массу базы в граммах">
+      </div>
+    </div>
+
+    <!-- Кнопка расчёта -->
+    <div class="d-grid mb-3">
+      <button id="calculate" class="btn btn-primary btn-lg">Рассчитать</button>
+    </div>
+
+    <!-- Результат -->
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5>Результат:</h5>
+        <div id="result" class="fw-bold text-success"></div>
+      </div>
+    </div>
+
+    <!-- Плотности (скрываемый блок) -->
+    <div class="text-center mt-3">
+      <span class="toggle-btn" id="toggleDensities">Показать плотности материалов</span>
+    </div>
+
+    <div id="densityBlock" class="card shadow-sm mt-2" style="display: none;">
+      <div class="card-body">
+        <h6>Плотности материалов (г/мл)</h6>
+        <div class="row gy-2">
+          <div class="col-6">
+            <label class="form-label">Краска</label>
+            <input type="number" step="0.01" id="densityPaint" class="form-control" value="0.94">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Грунт</label>
+            <input type="number" step="0.01" id="densityPrimer" class="form-control" value="1.68">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Лак</label>
+            <input type="number" step="0.01" id="densityVarnish" class="form-control" value="0.9">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Лак для колёс</label>
+            <input type="number" step="0.01" id="densityWheelVarnish" class="form-control" value="0.9">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Отвердитель</label>
+            <input type="number" step="0.01" id="densityHardener" class="form-control" value="0.8">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Растворитель</label>
+            <input type="number" step="0.01" id="densitySolvent" class="form-control" value="0.9">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Предустановленные значения
+    const presets = {
+      paint: { base: 1, hardener: 0, solvent: 70 },       // 50–70%
+      varnish: { base: 2, hardener: 1, solvent: 10 },      // 5–10%
+      wheelvarnish: { base: 2, hardener: 1, solvent: 0 }, // без растворителя
+      primer: { base: 5, hardener: 1, solvent: 30 }       // 15–30%
+    };
+
+    // Установка значений по умолчанию при смене материала
+    function updatePreset() {
+      const m = document.getElementById('material').value;
+      const p = presets[m];
+      document.getElementById('basePart').value = p.base;
+      document.getElementById('hardenerPart').value = p.hardener;
+      document.getElementById('solventPercent').value = p.solvent;
+    }
+
+    document.getElementById('material').addEventListener('change', updatePreset);
+    updatePreset();
+
+    // Показать/скрыть плотности
+    document.getElementById('toggleDensities').onclick = function() {
+      const block = document.getElementById('densityBlock');
+      const visible = block.style.display === 'block';
+      block.style.display = visible ? 'none' : 'block';
+      this.textContent = visible ? 'Показать плотности материалов' : 'Скрыть плотности материалов';
+    };
+
+    // Расчёт
+    document.getElementById('calculate').onclick = function() {
+      const materialKey = document.getElementById('material').value;
+      const baseMass = parseFloat(document.getElementById('baseQty').value);
+      if (isNaN(baseMass) || baseMass <= 0) {
+        alert("Введите корректную массу базы!");
+        return;
+      }
+
+      const basePart = parseFloat(document.getElementById('basePart').value) || 1;
+      const hardenerPart = parseFloat(document.getElementById('hardenerPart').value) || 0;
+      const solventPercent = parseFloat(document.getElementById('solventPercent').value) / 100 || 0;
+
+      // Плотности
+      const densities = {
+        paint: parseFloat(document.getElementById('densityPaint').value),
+        primer: parseFloat(document.getElementById('densityPrimer').value),
+        varnish: parseFloat(document.getElementById('densityVarnish').value),
+        wheelvarnish: parseFloat(document.getElementById('densityWheelVarnish').value),
+        hardener: parseFloat(document.getElementById('densityHardener').value),
+        solvent: parseFloat(document.getElementById('densitySolvent').value)
+      };
+
+      const baseDensity = densities[materialKey];
+      const baseVol = baseMass / baseDensity;
+
+      // Объемы по пропорции
+      const hardenerVol = hardenerPart > 0 ? baseVol * (hardenerPart / basePart) : 0;
+      const solventVol = baseVol * solventPercent;
+
+      // Массы
+      const hardenerMass = hardenerVol * densities.hardener;
+      const solventMass = solventVol * densities.solvent;
+
+      const totalVol = baseVol + hardenerVol + solventVol;
+      const totalMass = baseMass + hardenerMass + solventMass;
+
+      document.getElementById('result').innerHTML = `
+        База: ${baseMass.toFixed(1)} г (${baseVol.toFixed(1)} мл)<br>
+        Отвердитель: ${hardenerMass.toFixed(1)} г (${hardenerVol.toFixed(1)} мл)<br>
+        Растворитель: ${solventMass.toFixed(1)} г (${solventVol.toFixed(1)} мл)<br><br>
+        <b>Итого:</b> ${totalMass.toFixed(1)} г (${totalVol.toFixed(1)} мл)
+      `;
+    };
+  </script>
+</body>
+</html>
